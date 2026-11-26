@@ -43,7 +43,7 @@
         <div class="card empty">Tidak ada pengguna yang cocok dengan pencarian atau filter.</div>
     @else
         <div class="table-wrap card">
-            <table>
+            <table class="table-stack">
                 <thead>
                     <tr>
                         <th>Pengguna</th>
@@ -56,14 +56,14 @@
                 <tbody>
                     @foreach ($users as $user)
                         <tr>
-                            <td>
+                            <td class="cell-main">
                                 <div class="title">{{ $user->name }}</div>
                                 <div class="sub">{{ $user->email }}</div>
                             </td>
-                            <td>{{ ucfirst($user->role) }}</td>
-                            <td>{{ ucfirst($user->status_verifikasi) }}</td>
-                            <td>{{ $user->created_at->format('d M Y') }}</td>
-                            <td>
+                            <td data-label="Role">{{ ucfirst($user->role) }}</td>
+                            <td data-label="Status Verifikasi">{{ ucfirst($user->status_verifikasi) }}</td>
+                            <td data-label="Terdaftar">{{ $user->created_at->format('d M Y') }}</td>
+                            <td data-label="Tindakan">
                                 @if ($user->is(auth()->user()))
                                     <span class="sub">Akun yang sedang digunakan</span>
                                 @else

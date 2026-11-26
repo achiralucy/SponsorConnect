@@ -14,7 +14,7 @@
         <div class="card empty">Tidak ada pendaftaran yang menunggu verifikasi.</div>
     @else
         <div class="table-wrap card">
-            <table>
+            <table class="table-stack">
                 <thead>
                     <tr>
                         <th>Pendaftar</th>
@@ -27,17 +27,17 @@
                     @foreach ($users as $user)
                         @php($bukaTolak = (string) old('reject_user_id') === (string) $user->id)
                         <tr>
-                            <td>
+                            <td class="cell-main">
                                 <div class="title">{{ $user->name }}</div>
                                 <div class="sub">{{ $user->email }}</div>
                                 <div class="sub">Daftar {{ $user->created_at->format('d M Y H:i') }}</div>
                             </td>
 
-                            <td>{{ ucfirst($user->role) }}</td>
+                            <td data-label="Role">{{ ucfirst($user->role) }}</td>
 
-                            <td class="alasan-cell">{{ $user->alasan_mendaftar }}</td>
+                            <td class="alasan-cell" data-label="Alasan Mendaftar">{{ $user->alasan_mendaftar }}</td>
 
-                            <td class="aksi-cell">
+                            <td class="aksi-cell" data-label="Tindakan">
                                 <div class="aksi-buttons">
                                     <form action="{{ route('admin.verifications.approve', $user) }}" method="POST">
                                         @csrf

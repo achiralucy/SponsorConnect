@@ -100,12 +100,32 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+
+        $karenaTidakAktif = $request->input('reason') === 'timeout';
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        $redirect = redirect()->route('login');
+
+        return $karenaTidakAktif
+            ? $redirect->with('info', 'Sesi berakhir karena tidak ada aktivitas selama '
+                . (int) config('session.lifetime') . ' menit. Silakan masuk kembali.')
+            : $redirect;
+    }
+
+    public function logoutRedirect()
+    {
+        return Auth::check()
+            ? redirect()->route('dashboard')
+            : redirect()->route('login');
+    }
+
+    public function keepAlive()
+    {
+        return response()->noContent();
     }
 
     public function verificationStatus()

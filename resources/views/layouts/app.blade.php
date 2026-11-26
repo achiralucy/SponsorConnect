@@ -61,5 +61,6 @@
         @yield('content')
     </main>
     @include('partials.confirm-dialog')
+    @include('partials.session-timeout')
 </body>
 </html>

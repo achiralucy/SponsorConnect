@@ -40,14 +40,14 @@ $features = [
   <div class="net hero-rise" style="animation-delay:.15s" aria-hidden="true">
    <svg class="lines" viewBox="0 0 460 460" preserveAspectRatio="none">
     <g fill="none" stroke-width="1.5">
-     <path class="flow" d="M90 70 Q150 150 230 230" stroke="#22D3EE"/><path class="flow" d="M60 380 Q150 320 230 230" stroke="#22D3EE"/>
-     <path class="flow" d="M400 100 Q320 160 230 230" stroke="#8B5CF6"/><path class="flow" d="M400 400 Q320 320 230 230" stroke="#8B5CF6"/>
+     <path class="flow" d="M90 70 Q150 150 230 230" stroke="#1f4fd8"/><path class="flow" d="M60 380 Q150 320 230 230" stroke="#1f4fd8"/>
+     <path class="flow" d="M400 100 Q320 160 230 230" stroke="#6d4bd8"/><path class="flow" d="M400 400 Q320 320 230 230" stroke="#6d4bd8"/>
     </g>
    </svg>
    <div class="hub">Open<br>Sponsorship</div>
    <div class="fc fc1"><small>Sponsor</small><b>Membuka peluang</b><span class="tag t-open">● Dibuka</span></div>
-   <div class="fc fc3"><small>Sponsor</small><b>Meninjau pengajuan</b><span class="tag t-open">Diterima / Ditolak</span></div>
-   <div class="fc fc2"><small>Panitia</small><b>Mengirim proposal</b><span class="tag t-wait">Terkirim</span></div>
+   <div class="fc fc3"><small>Sponsor</small><b>Meninjau pengajuan</b><span class="tag t-info">Diterima / Ditolak</span></div>
+   <div class="fc fc2"><small>Panitia</small><b>Mengirim proposal</b><span class="tag t-info">Terkirim</span></div>
    <div class="fc fc4"><small>Panitia</small><b>Memantau status</b><span class="tag t-wait">Menunggu</span></div>
   </div>
  </div>
@@ -100,7 +100,7 @@ $features = [
  <h2>Siap Membangun Kemitraan yang Bermakna?</h2>
  <p class="lead">Baik Anda mencari peluang sponsorship maupun siap mendukung acara berikutnya, SponsorConnect mendekatkan koneksi yang tepat.</p>
  <div class="row">
-  <a href="{{ $masuk }}" class="btn btn-w">Lihat Peluang Sponsorship</a>
+  <a href="{{ $masuk }}" class="btn btn-p">Lihat Peluang Sponsorship</a>
   <a href="{{ $masuk }}" class="btn btn-g">Gabung SponsorConnect</a>
  </div>
 </div>

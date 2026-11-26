@@ -10,7 +10,6 @@ use App\Http\Controllers\SponsorshipController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LandingController;
 
-// Landing page publik
 Route::get('/', [LandingController::class, 'index'])->name('home');
 
 Route::middleware('guest')->group(function () {
@@ -21,8 +20,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+Route::get('/logout', [AuthController::class, 'logoutRedirect']);
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/session/keep-alive', [AuthController::class, 'keepAlive'])->name('session.keepalive');
 
     Route::get('/status-verifikasi', [AuthController::class, 'verificationStatus'])
         ->name('verification.status');

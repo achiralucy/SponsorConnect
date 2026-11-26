@@ -27,7 +27,7 @@
             </div>
         @else
             <div class="table-wrap">
-                <table>
+                <table class="table-stack">
                     <thead>
                         <tr>
                             <th>Event</th>
@@ -40,17 +40,17 @@
                     <tbody>
                         @foreach ($applications as $item)
                             <tr>
-                                <td>
+                                <td class="cell-main">
                                     <a href="{{ route('panitia.applications.show', $item->id) }}" class="title">{{ $item->nama_event }}</a>
                                     <div class="sub">Dikirim {{ $item->created_at->translatedFormat('d M Y') }}</div>
                                 </td>
-                                <td>
+                                <td data-label="Sponsorship">
                                     {{ $item->sponsorship->judul ?? '-' }}
                                     <div class="sub">{{ $item->sponsorship->sponsor->nama_perusahaan ?? '' }}</div>
                                 </td>
-                                <td>{{ $item->tanggal_event->translatedFormat('d M Y') }}</td>
-                                <td>@include('panitia.partials.status-badge', ['status' => $item->status])</td>
-                                <td>
+                                <td data-label="Tanggal Event">{{ $item->tanggal_event->translatedFormat('d M Y') }}</td>
+                                <td data-label="Status">@include('panitia.partials.status-badge', ['status' => $item->status])</td>
+                                <td data-label="Aksi">
                                     <div class="btn-group">
                                         <a href="{{ route('panitia.applications.show', $item->id) }}" class="btn btn-outline btn-sm">Detail</a>
                                         @if ($item->status === 'pending')

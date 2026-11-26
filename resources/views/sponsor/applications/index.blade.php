@@ -26,7 +26,7 @@
             </div>
         @else
             <div class="table-wrap">
-                <table>
+                <table class="table-stack">
                     <thead>
                         <tr>
                             <th>Panitia / Event</th>
@@ -39,18 +39,25 @@
                     <tbody>
                         @foreach ($applications as $item)
                             <tr>
-                                <td>
+                                <td class="cell-main">
                                     <div class="title">{{ $item->panitia->nama_organisasi ?? $item->panitia->user->name ?? 'Panitia' }}</div>
                                     <div class="sub">{{ $item->nama_event }}</div>
                                 </td>
-                                <td>{{ $item->sponsorship->judul }}</td>
-                                <td>{{ $item->tanggal_event->translatedFormat('d M Y') }}</td>
-                                <td>
+                                <td data-label="Sponsorship">{{ $item->sponsorship->judul }}</td>
+                                <td data-label="Tanggal Event">{{ $item->tanggal_event->translatedFormat('d M Y') }}</td>
+                                <td data-label="Status">
                                     <span class="badge {{ $item->status === 'diterima' ? 'pn-badge-diterima' : ($item->status === 'ditolak' ? 'pn-badge-ditolak' : 'pn-badge-pending') }}">
                                         {{ $item->status === 'diterima' ? 'Diterima' : ($item->status === 'ditolak' ? 'Ditolak' : 'Menunggu') }}
                                     </span>
                                 </td>
-                                <td><a href="{{ route('sponsor.applications.show', $item->id) }}" class="btn btn-outline btn-sm">Tinjau</a></td>
+                                <td data-label="Aksi">
+                                    <div class="icon-actions">
+                                        <a href="{{ route('sponsor.applications.show', $item->id) }}" class="icon-btn"
+                                           title="Tinjau pengajuan" aria-label="Tinjau pengajuan {{ $item->nama_event }}">
+                                            <x-icon name="eye" />
+                                        </a>
+                                    </div>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

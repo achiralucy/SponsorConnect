@@ -1,4 +1,11 @@
 import './bootstrap';
+import './session-timeout';
+
+window.addEventListener('pageshow', event => {
+	if (event.persisted) {
+		window.location.reload();
+	}
+});
 
 const confirmDialog = document.querySelector('#confirm-dialog');
 
