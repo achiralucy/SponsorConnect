@@ -33,14 +33,14 @@ Route::middleware('auth')->group(function () {
     Route::middleware('verified_account')->group(function () {
         Route::get('/dashboard', function () {
             if (auth()->user()->role === 'sponsor') {
-                return redirect()->route('sponsor.sponsorships.index');
+                return app(\App\Http\Controllers\SponsorshipController::class)->index();
             }
 
             if (auth()->user()->role === 'admin') {
                 return redirect()->route('admin.dashboard');
             }
 
-            return view('dashboard');
+            return app(\App\Http\Controllers\Panitia\DashboardController::class)->index();
         })->name('dashboard');
 
         Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

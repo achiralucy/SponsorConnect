@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sponsorship;
+use App\Models\SponsorshipApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,18 +13,35 @@ use Illuminate\Support\Facades\Storage;
  */
 class SponsorshipController extends Controller
 {
-    /** Daftar sponsorship milik sponsor yang login. */
+    /**
+     * Beranda sponsor: ringkasan angka + daftar sponsorship milik sponsor yang login.
+     * Dipakai oleh /dashboard (lihat routes/web.php) dan /sponsor/sponsorships.
+     */
     public function index()
     {
         // Tutup otomatis sponsorship yang batas pengajuannya sudah lewat.
         Sponsorship::closeExpired();
+
+        $profile = $this->sponsorProfile();
+
+        $pengajuan = SponsorshipApplication::whereHas(
+            'sponsorship',
+            fn ($q) => $q->where('sponsor_id', $profile->id)
+        );
+
+        $stats = [
+            'sponsorship' => $profile->sponsorships()->count(),
+            'dibuka'      => $profile->sponsorships()->open()->count(),
+            'pengajuan'   => (clone $pengajuan)->count(),
+            'menunggu'    => (clone $pengajuan)->where('status', SponsorshipApplication::STATUS_PENDING)->count(),
+        ];
 
         $sponsorships = $this->ownedSponsorships()
             ->withCount('applications')
             ->latest()
             ->paginate(10);
 
-        return view('sponsor.sponsorships.index', compact('sponsorships'));
+        return view('sponsor.sponsorships.index', compact('sponsorships', 'stats'));
     }
 
     public function create()

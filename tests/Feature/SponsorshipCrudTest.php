@@ -276,7 +276,7 @@ class SponsorshipCrudTest extends TestCase
         $this->get('/register')->assertOk();
 
         $sponsor = $this->makeSponsor();
-        $this->actingAs($sponsor)->get('/dashboard')->assertRedirect('/sponsor/sponsorships');
+        $this->actingAs($sponsor)->get('/dashboard')->assertOk()->assertSee('Sponsorship Saya');
         $this->actingAs($sponsor)->get('/sponsor/profile')->assertOk()->assertSee('Profil Sponsor');
         $this->actingAs($sponsor)->get('/sponsor/sponsorships/create')->assertOk();
 

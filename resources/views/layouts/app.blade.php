@@ -13,14 +13,13 @@
 
             @auth
                 <nav class="nav-links">
-                    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Beranda</a>
+                    <a href="{{ route('dashboard') }}"
+                       class="{{ request()->routeIs('dashboard') || (auth()->user()->role === 'sponsor' && request()->routeIs('sponsor.sponsorships.*')) ? 'active' : '' }}">Beranda</a>
 
                     {{-- Menu Sponsor --}}
                     @if (auth()->user()->role === 'sponsor')
-                        <a href="{{ route('sponsor.sponsorships.index') }}"
-                           class="{{ request()->routeIs('sponsor.sponsorships.*') ? 'active' : '' }}">Sponsorship Saya</a>
-                                <a href="{{ route('sponsor.applications.index') }}"
-                                    class="{{ request()->routeIs('sponsor.applications.*') ? 'active' : '' }}">Pengajuan Masuk</a>
+                        <a href="{{ route('sponsor.applications.index') }}"
+                           class="{{ request()->routeIs('sponsor.applications.*') ? 'active' : '' }}">Pengajuan Masuk</a>
                         <a href="{{ route('sponsor.profile') }}"
                            class="{{ request()->routeIs('sponsor.profile*') ? 'active' : '' }}">Profil</a>
                     @endif
