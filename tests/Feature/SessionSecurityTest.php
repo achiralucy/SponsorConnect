@@ -51,28 +51,29 @@ class SessionSecurityTest extends TestCase
     {
         $this->actingAs($this->verifiedUser())
             ->post('/logout')
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('home'));
 
         $this->assertGuest();
     }
 
     public function test_membuka_logout_lewat_address_bar_tidak_error_405(): void
     {
-        $this->get('/logout')->assertRedirect(route('login'));
+        $this->get('/logout')->assertRedirect(route('home'));
 
         $this->actingAs($this->verifiedUser())
             ->get('/logout')
             ->assertRedirect(route('dashboard'));
     }
 
-    public function test_logout_karena_tidak_aktif_menampilkan_pesan_di_halaman_login(): void
+    public function test_logout_karena_tidak_aktif_menampilkan_pesan_di_halaman_landing(): void
     {
         $this->actingAs($this->verifiedUser())
             ->post('/logout', ['reason' => 'timeout'])
-            ->assertRedirect(route('login'))
+            ->assertRedirect(route('home'))
             ->assertSessionHas('info');
 
         $this->assertGuest();
+        $this->get('/')->assertOk()->assertSee('Sesi berakhir karena tidak ada aktivitas');
     }
 
     public function test_keep_alive_butuh_login(): void
@@ -84,13 +85,13 @@ class SessionSecurityTest extends TestCase
             ->assertNoContent();
     }
 
-    public function test_419_pada_logout_berakhir_di_halaman_login_bukan_halaman_error(): void
+    public function test_419_pada_logout_berakhir_di_halaman_landing(): void
     {
         $request = Request::create('/logout', 'POST');
 
         $response = PageExpiredHandler::handle(new Response('Page Expired', 419), $request);
 
-        $this->assertTrue($response->isRedirect(route('login')));
+        $this->assertTrue($response->isRedirect(route('home')));
     }
 
     public function test_response_selain_419_tidak_diubah(): void

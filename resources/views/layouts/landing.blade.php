@@ -37,6 +37,10 @@
         </div>
     </header>
 
+    @if (session('info'))
+        <div class="landing-flash" role="status">{{ session('info') }}</div>
+    @endif
+
     <main>@yield('content')</main>
 
     <footer>

@@ -22,7 +22,7 @@ class PageExpiredHandler
                 $request->session()->regenerateToken();
             }
 
-            return redirect()->route('login')->with('info', 'Anda sudah keluar.');
+            return redirect()->route('home')->with('info', 'Anda sudah keluar.');
         }
 
         $routeMiddleware = $request->route()?->gatherMiddleware() ?? [];

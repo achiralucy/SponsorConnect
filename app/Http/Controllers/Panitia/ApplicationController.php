@@ -13,7 +13,7 @@ use Illuminate\View\View;
 
 class ApplicationController extends PanitiaController
 {
-        public function index(Request $request): View
+    public function index(Request $request): View
     {
         $filters = $request->validate([
             'status' => 'nullable|in:pending,diterima,ditolak',
@@ -29,51 +29,13 @@ class ApplicationController extends PanitiaController
         return view('panitia.applications.index', compact('applications', 'filters'));
     }
 
-    public function edit(string $id): View|RedirectResponse
-    {
-        $application = $this->ownedApplications()->with('sponsorship.sponsor')->findOrFail($id);
-
-        if ($blocked = $this->notEditable($application)) {
-            return $blocked;
-        }
-
-        return view('panitia.applications.edit', compact('application'));
-    }
-
-    public function update(Request $request, string $id): RedirectResponse
-    {
-        $application = $this->ownedApplications()->findOrFail($id);
-
-        if ($blocked = $this->notEditable($application)) {
-            return $blocked;
-        }
-
-        $data = $request->validate($this->rules(proposalRequired: false), $this->messages());
-
-        $values      = Arr::except($data, ['proposal']);
-        $oldProposal = null;
-
-        if ($request->hasFile('proposal')) {
-            $oldProposal        = $application->proposal;
-            $values['proposal'] = $request->file('proposal')->store('proposals', 'public');
-        }
-
-        $application->update($values);
-
-        if ($oldProposal) {
-            Storage::disk('public')->delete($oldProposal);
-        }
-
-        return redirect()->route('panitia.applications.show', $application->id)
-            ->with('success', 'Pengajuan berhasil diperbarui.');
-    }
-
     public function destroy(string $id): RedirectResponse
     {
         $application = $this->ownedApplications()->findOrFail($id);
 
-        if ($blocked = $this->notEditable($application, 'dibatalkan')) {
-            return $blocked;
+        if ($application->status !== SponsorshipApplication::STATUS_PENDING) {
+            return redirect()->route('panitia.applications.show', $application->id)
+                ->with('error', 'Pengajuan yang sudah diproses sponsor tidak bisa dibatalkan.');
         }
 
         $proposal = $application->proposal;
@@ -115,7 +77,7 @@ class ApplicationController extends PanitiaController
             return $blocked;
         }
 
-        $data = $request->validate($this->rules(proposalRequired: true), $this->messages());
+        $data = $request->validate($this->rules(), $this->messages());
 
         $path = $request->file('proposal')->store('proposals', 'public');
 
@@ -162,17 +124,7 @@ class ApplicationController extends PanitiaController
         return null;
     }
 
-        private function notEditable(SponsorshipApplication $application, string $aksi = 'diedit'): ?RedirectResponse
-    {
-        if ($application->status !== SponsorshipApplication::STATUS_PENDING) {
-            return redirect()->route('panitia.applications.show', $application->id)
-                ->with('error', "Pengajuan yang sudah diproses sponsor tidak bisa {$aksi}.");
-        }
-
-        return null;
-    }
-
-    private function rules(bool $proposalRequired): array
+    private function rules(): array
     {
         return [
             'nama_event'      => 'required|string|max:255',
@@ -181,7 +133,7 @@ class ApplicationController extends PanitiaController
             'lokasi_event'    => 'required|string|max:255',
             'pesan'           => 'nullable|string|max:2000',
             'proposal'        => [
-                $proposalRequired ? 'required' : 'nullable',
+                'required',
                 'file',
                 'mimes:pdf',
                 'mimetypes:application/pdf',

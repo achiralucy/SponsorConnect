@@ -13,8 +13,6 @@ Route::post('/sponsorships/{id}/ajukan', [ApplicationController::class, 'store']
 
 Route::get('/pengajuan', [ApplicationController::class, 'index'])->name('applications.index');
 Route::get('/pengajuan/{id}', [ApplicationController::class, 'show'])->name('applications.show');
-Route::get('/pengajuan/{id}/edit', [ApplicationController::class, 'edit'])->name('applications.edit');
-Route::put('/pengajuan/{id}', [ApplicationController::class, 'update'])->name('applications.update');
 Route::delete('/pengajuan/{id}', [ApplicationController::class, 'destroy'])->name('applications.destroy');
 
 Route::get('/profil', [ProfileController::class, 'show'])->name('profile');

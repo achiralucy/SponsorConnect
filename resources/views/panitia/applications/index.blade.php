@@ -54,7 +54,6 @@
                                     <div class="btn-group">
                                         <a href="{{ route('panitia.applications.show', $item->id) }}" class="btn btn-outline btn-sm">Detail</a>
                                         @if ($item->status === 'pending')
-                                            <a href="{{ route('panitia.applications.edit', $item->id) }}" class="btn btn-outline btn-sm">Edit</a>
                                             <form action="{{ route('panitia.applications.destroy', $item->id) }}" method="POST"
                                                   data-confirm="Batalkan pengajuan ini? Data pengajuan dan proposalnya akan dihapus.">
                                                 @csrf

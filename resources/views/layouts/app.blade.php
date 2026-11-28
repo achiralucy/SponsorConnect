@@ -13,13 +13,17 @@
 
             @auth
                 <nav class="nav-links">
-                    <a href="{{ route('dashboard') }}"
-                       class="{{ request()->routeIs('dashboard') || (auth()->user()->role === 'sponsor' && request()->routeIs('sponsor.sponsorships.*')) ? 'active' : '' }}">Beranda</a>
-
                     {{-- Menu Sponsor --}}
                     @if (auth()->user()->role === 'sponsor')
+                        <a href="{{ route('sponsor.sponsorships.index') }}"
+                           class="{{ request()->routeIs('sponsor.sponsorships.*') ? 'active' : '' }}">Sponsorship Saya</a>
                         <a href="{{ route('sponsor.applications.index') }}"
-                           class="{{ request()->routeIs('sponsor.applications.*') ? 'active' : '' }}">Pengajuan Masuk</a>
+                           class="{{ request()->routeIs('sponsor.applications.*') ? 'active' : '' }}">
+                            Pengajuan Masuk
+                            @if ($navSponsorPendingCount > 0)
+                                <span class="nav-count" aria-label="{{ $navSponsorPendingCount }} pengajuan baru">{{ $navSponsorPendingCount }}</span>
+                            @endif
+                        </a>
                         <a href="{{ route('sponsor.profile') }}"
                            class="{{ request()->routeIs('sponsor.profile*') ? 'active' : '' }}">Profil</a>
                     @endif
@@ -34,10 +38,17 @@
                     @endif
 
                     @if (auth()->user()->role === 'panitia')
+                        <a href="{{ route('dashboard') }}"
+                           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard Panitia</a>
                         <a href="{{ route('panitia.sponsorships.index') }}"
                         class="{{ request()->routeIs('panitia.sponsorships.*') ? 'active' : '' }}">Cari Sponsorship</a>
                         <a href="{{ route('panitia.applications.index') }}"
-                        class="{{ request()->routeIs('panitia.applications.*') ? 'active' : '' }}">Pengajuan Saya</a>
+                        class="{{ request()->routeIs('panitia.applications.*') ? 'active' : '' }}">
+                            Pengajuan Saya
+                            @if ($navPanitiaAcceptedCount > 0)
+                                <span class="nav-count" aria-label="{{ $navPanitiaAcceptedCount }} pengajuan diterima">{{ $navPanitiaAcceptedCount }}</span>
+                            @endif
+                        </a>
                         <a href="{{ route('panitia.profile') }}"
                         class="{{ request()->routeIs('panitia.profile*') ? 'active' : '' }}">Profil</a>
                     @endif

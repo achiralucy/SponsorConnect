@@ -178,6 +178,123 @@ class SponsorshipCrudTest extends TestCase
         $this->get('/sponsor/sponsorships')->assertRedirect('/login');
     }
 
+    public function test_panitia_tidak_bisa_mengedit_pengajuan_dan_dashboard_menampilkan_ringkasan(): void
+    {
+        $sponsor = $this->makeSponsor();
+        $sponsorship = $this->makeSponsorship($sponsor);
+        $panitiaUser = User::create([
+            'name' => 'BEM', 'email' => 'bem-edit@test.com', 'password' => 'password',
+            'role' => 'panitia', 'status_verifikasi' => 'terverifikasi',
+        ]);
+        $panitia = PanitiaProfile::create(['user_id' => $panitiaUser->id, 'nama_organisasi' => 'BEM']);
+        $application = $panitia->applications()->create([
+            'sponsorship_id' => $sponsorship->id,
+            'nama_event' => 'Seminar',
+            'deskripsi_event' => 'Deskripsi seminar',
+            'tanggal_event' => now()->addMonth(),
+            'lokasi_event' => 'Aula',
+            'proposal' => 'proposal.pdf',
+        ]);
+
+        $this->actingAs($panitiaUser)
+            ->get("/panitia/pengajuan/{$application->id}/edit")
+            ->assertNotFound();
+        $this->actingAs($panitiaUser)
+            ->put("/panitia/pengajuan/{$application->id}", ['nama_event' => 'Diubah'])
+            ->assertMethodNotAllowed();
+        $this->assertDatabaseHas('sponsorship_applications', [
+            'id' => $application->id,
+            'nama_event' => 'Seminar',
+        ]);
+
+        $this->actingAs($panitiaUser)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Total Pengajuan')
+            ->assertSee('Sponsorship Tersedia');
+    }
+
+    public function test_badge_navigasi_menandai_pengajuan_masuk_dan_pengajuan_diterima(): void
+    {
+        $sponsor = $this->makeSponsor();
+        $sponsorship = $this->makeSponsorship($sponsor);
+        $acceptedUser = User::create([
+            'name' => 'Panitia diterima', 'email' => 'accepted@test.com', 'password' => 'password',
+            'role' => 'panitia', 'status_verifikasi' => 'terverifikasi',
+        ]);
+        $acceptedProfile = PanitiaProfile::create([
+            'user_id' => $acceptedUser->id, 'nama_organisasi' => 'BEM Diterima',
+        ]);
+        $acceptedProfile->applications()->create([
+            'sponsorship_id' => $sponsorship->id,
+            'nama_event' => 'Seminar diterima',
+            'deskripsi_event' => 'Deskripsi seminar',
+            'tanggal_event' => now()->addMonth(),
+            'lokasi_event' => 'Aula',
+            'proposal' => 'accepted.pdf',
+            'status' => SponsorshipApplication::STATUS_ACCEPTED,
+        ]);
+
+        $pendingUser = User::create([
+            'name' => 'Panitia menunggu', 'email' => 'pending@test.com', 'password' => 'password',
+            'role' => 'panitia', 'status_verifikasi' => 'terverifikasi',
+        ]);
+        $pendingProfile = PanitiaProfile::create([
+            'user_id' => $pendingUser->id, 'nama_organisasi' => 'BEM Menunggu',
+        ]);
+        $pendingProfile->applications()->create([
+            'sponsorship_id' => $sponsorship->id,
+            'nama_event' => 'Seminar menunggu',
+            'deskripsi_event' => 'Deskripsi seminar',
+            'tanggal_event' => now()->addMonth(),
+            'lokasi_event' => 'Aula',
+            'proposal' => 'pending.pdf',
+        ]);
+
+        $this->actingAs($sponsor)->get('/sponsor/pengajuan')
+            ->assertOk()->assertSee('1 pengajuan baru');
+        $this->actingAs($acceptedUser)->get('/panitia/pengajuan')
+            ->assertOk()->assertSee('1 pengajuan diterima');
+    }
+
+    public function test_perubahan_nama_profil_memperbarui_nama_di_navigasi(): void
+    {
+        $panitiaUser = User::create([
+            'name' => 'BEM Lama', 'email' => 'panitia-profile@test.com', 'password' => 'password',
+            'role' => 'panitia', 'status_verifikasi' => 'terverifikasi',
+        ]);
+        PanitiaProfile::create(['user_id' => $panitiaUser->id, 'nama_organisasi' => 'BEM Lama']);
+
+        $this->actingAs($panitiaUser)->put('/panitia/profil', [
+            'nama_organisasi' => 'BEM Baru',
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['id' => $panitiaUser->id, 'name' => 'BEM Baru']);
+        $this->actingAs($panitiaUser)->get('/panitia/profil')->assertSee('BEM Baru');
+
+        $sponsor = $this->makeSponsor('sponsor-profile@test.com');
+        $this->actingAs($sponsor)->put('/sponsor/profile', [
+            'nama_perusahaan' => 'PT Baru',
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['id' => $sponsor->id, 'name' => 'PT Baru']);
+        $this->actingAs($sponsor)->get('/sponsor/profile')->assertSee('PT Baru');
+    }
+
+    public function test_form_tanggal_hanya_mengizinkan_hari_ini_dan_setelahnya(): void
+    {
+        $today = today()->toDateString();
+        $sponsor = $this->makeSponsor();
+        $this->actingAs($sponsor)->get('/sponsor/sponsorships/create')
+            ->assertOk()->assertSee('min="' . $today . '"', false);
+
+        $panitiaUser = User::create([
+            'name' => 'BEM', 'email' => 'panitia-date@test.com', 'password' => 'password',
+            'role' => 'panitia', 'status_verifikasi' => 'terverifikasi',
+        ]);
+        PanitiaProfile::create(['user_id' => $panitiaUser->id, 'nama_organisasi' => 'BEM']);
+        $sponsorship = $this->makeSponsorship($sponsor);
+        $this->actingAs($panitiaUser)->get("/panitia/sponsorships/{$sponsorship->id}/ajukan")
+            ->assertOk()->assertSee('min="' . $today . '"', false);
+    }
+
     public function test_edit_dan_update(): void
     {
         $sponsor = $this->makeSponsor();

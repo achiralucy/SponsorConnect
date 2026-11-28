@@ -9,9 +9,6 @@
             @include('panitia.partials.status-badge', ['status' => $application->status])
         </div>
         <div class="btn-group">
-            @if ($application->status === 'pending')
-                <a href="{{ route('panitia.applications.edit', $application->id) }}" class="btn">Edit</a>
-            @endif
             <a href="{{ route('panitia.applications.index') }}" class="btn btn-outline">Kembali</a>
         </div>
     </div>

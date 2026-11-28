@@ -31,6 +31,7 @@ a { color: inherit; text-decoration: none; }
 img, svg { max-width: 100%; }
 .ic { width: 20px; height: 20px; flex: none; }
 .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.landing-flash { position: relative; z-index: 40; margin-top: 68px; padding: 12px 24px; background: var(--brand-soft); color: var(--brand-dark); text-align: center; }
 section { position: relative; padding: 96px 0; }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; }
 h2 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; max-width: 720px; }

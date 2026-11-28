@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda')
+@section('title', 'Sponsorship Saya')
 
 @section('content')
     <div class="page-head">

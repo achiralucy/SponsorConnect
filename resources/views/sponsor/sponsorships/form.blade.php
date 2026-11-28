@@ -42,6 +42,7 @@
     <label for="batas_pengajuan">Batas Pengajuan</label>
     <input type="date" name="batas_pengajuan" id="batas_pengajuan"
            value="{{ old('batas_pengajuan', isset($s) ? $s->batas_pengajuan->format('Y-m-d') : '') }}"
+           min="{{ today()->toDateString() }}"
            class="@error('batas_pengajuan') is-invalid @enderror" required>
     <div class="hint">Setelah tanggal ini sponsorship otomatis ditutup.</div>
 </div>

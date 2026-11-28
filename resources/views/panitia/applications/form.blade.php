@@ -18,6 +18,7 @@
     <label for="tanggal_event">Tanggal Event</label>
     <input type="date" name="tanggal_event" id="tanggal_event"
            value="{{ old('tanggal_event', $a ? $a->tanggal_event->format('Y-m-d') : '') }}"
+           min="{{ today()->toDateString() }}"
            class="@error('tanggal_event') is-invalid @enderror" required>
 </div>
 

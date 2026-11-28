@@ -48,6 +48,7 @@ h2 { font-size: 1.25rem; }
 .nav-user { display: flex; align-items: center; gap: .75rem; min-width: 0; font-size: .9rem; color: var(--muted); }
 .nav-user > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .role-badge { background: var(--brand-soft); color: var(--brand-dark); padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 600; text-transform: capitalize; }
+.nav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; margin-left: .35rem; padding: 0 .35rem; border-radius: 999px; background: var(--danger); color: #fff; font-size: .72rem; font-weight: 700; line-height: 1; }
 
 .container { max-width: 1040px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 .container.narrow { max-width: 720px; }

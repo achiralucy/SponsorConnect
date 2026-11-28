@@ -108,7 +108,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $redirect = redirect()->route('login');
+        $redirect = redirect()->route('home');
 
         return $karenaTidakAktif
             ? $redirect->with('info', 'Sesi berakhir karena tidak ada aktivitas selama '
@@ -120,7 +120,7 @@ class AuthController extends Controller
     {
         return Auth::check()
             ? redirect()->route('dashboard')
-            : redirect()->route('login');
+            : redirect()->route('home');
     }
 
     public function keepAlive()

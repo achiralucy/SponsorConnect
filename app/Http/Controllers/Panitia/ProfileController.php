@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Panitia;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProfileController extends PanitiaController
@@ -28,7 +29,11 @@ class ProfileController extends PanitiaController
             'max.string' => ':attribute maksimal :max karakter.',
         ]);
 
-        $this->profile()->update($data);
+        DB::transaction(function () use ($data): void {
+            $profile = $this->profile();
+            $profile->update($data);
+            $profile->user()->update(['name' => $data['nama_organisasi']]);
+        });
 
         return back()->with('success', 'Profil panitia berhasil diperbarui.');
     }
