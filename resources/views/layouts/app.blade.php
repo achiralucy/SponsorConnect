@@ -39,7 +39,7 @@
 
                     @if (auth()->user()->role === 'panitia')
                         <a href="{{ route('dashboard') }}"
-                           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard Panitia</a>
+                           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
                         <a href="{{ route('panitia.sponsorships.index') }}"
                         class="{{ request()->routeIs('panitia.sponsorships.*') ? 'active' : '' }}">Cari Sponsorship</a>
                         <a href="{{ route('panitia.applications.index') }}"
