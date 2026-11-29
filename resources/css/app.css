@@ -312,3 +312,17 @@ a.avatar-btn:hover {
 .profile-item:hover { background: var(--bg); text-decoration: none; }
 .profile-dropdown form { margin: 0; }
 
+.profile-trigger { gap: .5rem; }
+.profile-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+    font-size: .92rem;
+    font-weight: 600;
+}
+
+@media (max-width: 720px) {
+    .profile-name { display: none; }
+}

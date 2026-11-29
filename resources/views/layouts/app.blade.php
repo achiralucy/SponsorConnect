@@ -72,10 +72,11 @@
                 <div class="nav-user">
                     <div class="profile-menu" data-profile-menu>
                         <button type="button" class="profile-trigger" aria-haspopup="true" aria-expanded="false"
-                                aria-label="Menu akun {{ $navUser->name }}">
+                        aria-label="Menu akun {{ $navUser->name }}">
                             <span class="avatar-btn {{ $onProfile ? 'active' : '' }}">{{ $initials }}</span>
+                            <span class="profile-name">{{ $navUser->name }}</span>
                             <svg class="profile-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M5 8l5 5 5-5"/>
                             </svg>
                         </button>
