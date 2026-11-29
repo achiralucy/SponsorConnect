@@ -24,10 +24,9 @@
                                 <span class="nav-count" aria-label="{{ $navSponsorPendingCount }} pengajuan baru">{{ $navSponsorPendingCount }}</span>
                             @endif
                         </a>
-                        <a href="{{ route('sponsor.profile') }}"
-                           class="{{ request()->routeIs('sponsor.profile*') ? 'active' : '' }}">Profil</a>
                     @endif
 
+                    {{-- Menu Admin --}}
                     @if (auth()->user()->role === 'admin')
                         <a href="{{ route('admin.dashboard') }}"
                            class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Beranda Admin</a>
@@ -37,30 +36,73 @@
                            class="{{ request()->routeIs('admin.verifications.*') ? 'active' : '' }}">Verifikasi Akun</a>
                     @endif
 
+                    {{-- Menu Panitia --}}
                     @if (auth()->user()->role === 'panitia')
                         <a href="{{ route('dashboard') }}"
-                           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard Panitia</a>
+                           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
                         <a href="{{ route('panitia.sponsorships.index') }}"
-                        class="{{ request()->routeIs('panitia.sponsorships.*') ? 'active' : '' }}">Cari Sponsorship</a>
+                           class="{{ request()->routeIs('panitia.sponsorships.*') ? 'active' : '' }}">Cari Sponsorship</a>
                         <a href="{{ route('panitia.applications.index') }}"
-                        class="{{ request()->routeIs('panitia.applications.*') ? 'active' : '' }}">
+                           class="{{ request()->routeIs('panitia.applications.*') ? 'active' : '' }}">
                             Pengajuan Saya
                             @if ($navPanitiaAcceptedCount > 0)
                                 <span class="nav-count" aria-label="{{ $navPanitiaAcceptedCount }} pengajuan diterima">{{ $navPanitiaAcceptedCount }}</span>
                             @endif
                         </a>
-                        <a href="{{ route('panitia.profile') }}"
-                        class="{{ request()->routeIs('panitia.profile*') ? 'active' : '' }}">Profil</a>
                     @endif
-
                 </nav>
 
+                @php
+                    $navUser = auth()->user();
+                    $initials = collect(preg_split('/\s+/', trim($navUser->name)))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))
+                        ->implode('');
+
+                    $profileUrl = match ($navUser->role) {
+                        'panitia' => route('panitia.profile'),
+                        'sponsor' => route('sponsor.profile'),
+                        default   => null,
+                    };
+
+                    $onProfile = request()->routeIs('panitia.profile*', 'sponsor.profile*');
+                @endphp
+
                 <div class="nav-user">
-                    <span>{{ auth()->user()->name }} <span class="role-badge">{{ auth()->user()->role }}</span></span>
-                    <form action="{{ route('logout') }}" method="POST" style="margin:0">
-                        @csrf
-                        <button type="submit" class="btn btn-outline btn-sm">Keluar</button>
-                    </form>
+                    <div class="profile-menu" data-profile-menu>
+                        <button type="button" class="profile-trigger" aria-haspopup="true" aria-expanded="false"
+                        aria-label="Menu akun {{ $navUser->name }}">
+                            <span class="avatar-btn {{ $onProfile ? 'active' : '' }}">{{ $initials }}</span>
+                            <span class="profile-name">{{ $navUser->name }}</span>
+                            <svg class="profile-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 8l5 5 5-5"/>
+                            </svg>
+                        </button>
+
+                        <div class="profile-dropdown" hidden>
+                            <p class="profile-dropdown-label">Saat ini menggunakan</p>
+
+                            <div class="profile-current">
+                                <span class="avatar-btn avatar-lg">{{ $initials }}</span>
+                                <div class="profile-current-info">
+                                    <strong>{{ $navUser->name }}</strong>
+                                    <span>{{ ucfirst($navUser->role) }}</span>
+                                    <span>{{ $navUser->email }}</span>
+                                </div>
+                            </div>
+
+                            @if ($profileUrl)
+                                <a href="{{ $profileUrl }}" class="profile-item">Edit Profil</a>
+                            @endif
+
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="profile-item">Keluar</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             @endauth
         </div>
@@ -72,5 +114,28 @@
     </main>
     @include('partials.confirm-dialog')
     @include('partials.session-timeout')
+
+    <script>
+        document.querySelectorAll('[data-profile-menu]').forEach(function (menu) {
+            var trigger = menu.querySelector('.profile-trigger');
+            var dropdown = menu.querySelector('.profile-dropdown');
+
+            function setOpen(open) {
+                dropdown.hidden = !open;
+                trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setOpen(dropdown.hidden);
+            });
+            document.addEventListener('click', function (e) {
+                if (!menu.contains(e.target)) setOpen(false);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') setOpen(false);
+            });
+        });
+    </script>
 </body>
 </html>
