@@ -273,3 +273,42 @@ a.avatar-btn:hover {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ===== Dropdown profil ===== */
+.profile-menu { position: relative; }
+.profile-trigger {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: 0; border: 0; background: transparent; cursor: pointer; color: var(--muted);
+    font-family: inherit;
+}
+.profile-trigger:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 999px; }
+.profile-chevron { width: 16px; height: 16px; transition: transform .15s ease; }
+.profile-trigger[aria-expanded="true"] .profile-chevron { transform: rotate(180deg); }
+
+.profile-dropdown {
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 30;
+    width: min(290px, calc(100vw - 2rem)); padding: .75rem;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(16, 24, 40, .16);
+}
+.profile-dropdown[hidden] { display: none; }
+.profile-dropdown-label { margin: .1rem .5rem .5rem; color: var(--muted); font-size: .8rem; }
+
+.profile-current {
+    display: flex; align-items: center; gap: .85rem; margin-bottom: .5rem; padding: .75rem;
+    border: 2px solid var(--brand); border-radius: 14px; background: var(--card);
+}
+.profile-current-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.profile-current-info strong { color: var(--ink); font-size: .98rem; overflow-wrap: anywhere; }
+.profile-current-info span { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+
+.avatar-btn.avatar-lg { width: 52px; height: 52px; flex: 0 0 52px; font-size: 1.2rem; }
+
+.profile-item {
+    display: block; width: 100%; padding: .65rem .75rem; border: 0; border-radius: 10px;
+    background: transparent; color: var(--ink); font-family: inherit; font-size: .95rem; font-weight: 600;
+    text-align: left; text-decoration: none; cursor: pointer;
+}
+.profile-item:hover { background: var(--bg); text-decoration: none; }
+.profile-dropdown form { margin: 0; }
+
