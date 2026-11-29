@@ -11,7 +11,7 @@
         <a href="{{ route('sponsor.sponsorships.create') }}" class="btn">+ Buat Sponsorship</a>
     </div>
 
-    <section class="pn-stats" aria-label="Ringkasan sponsorship">
+    <section class="pn-stats pn-stats-compact" aria-label="Ringkasan sponsorship">
         <div class="card admin-stat">
             <span>Total Sponsorship</span>
             <strong>{{ $stats['sponsorship'] }}</strong>
