@@ -249,10 +249,24 @@ a.avatar-btn:hover {
     border-color: var(--brand);
     box-shadow: 0 0 0 3px rgba(31, 79, 216, .15);
 }
+.avatar-btn {
+    position: relative;
+    overflow: hidden;
+}
+.avatar-btn .avatar-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
 
-/* ===== Statistik ringkas: 4 card satu baris ===== */
+/* ===== Statistik ringkas: 2 card atas, 2 card bawah ===== */
 .pn-stats.pn-stats-compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .75rem;
 }
 .pn-stats-compact .card.admin-stat {
@@ -265,13 +279,6 @@ a.avatar-btn:hover {
 .pn-stats-compact .admin-stat strong {
     font-size: 1.35rem;
     line-height: 1.2;
-}
-
-/* Layar sempit: turun jadi 2 kolom supaya tidak sesak */
-@media (max-width: 720px) {
-    .pn-stats.pn-stats-compact {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 /* ===== Dropdown profil ===== */

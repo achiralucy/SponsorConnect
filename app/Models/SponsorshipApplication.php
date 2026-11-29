@@ -22,13 +22,49 @@ class SponsorshipApplication extends Model
         'pesan',
         'status',
         'catatan_sponsor',
+        'sponsor_seen_at',
+        'panitia_seen_at',
     ];
 
     protected function casts(): array
     {
         return [
             'tanggal_event' => 'date',
+            'sponsor_seen_at' => 'datetime',
+            'panitia_seen_at' => 'datetime',
         ];
+    }
+
+    /** Pengajuan baru yang belum pernah dibuka sponsor. */
+    public function scopeUnseenBySponsor($query)
+    {
+        return $query->where('status', self::STATUS_PENDING)
+            ->whereNull('sponsor_seen_at');
+    }
+
+    /** Keputusan sponsor (diterima/ditolak) yang belum dilihat panitia. */
+    public function scopeUnseenByPanitia($query)
+    {
+        return $query->whereIn('status', [self::STATUS_ACCEPTED, self::STATUS_REJECTED])
+            ->whereNull('panitia_seen_at');
+    }
+
+    public function markSeenBySponsor(): void
+    {
+        if ($this->sponsor_seen_at === null) {
+            $this->timestamps = false;
+            $this->forceFill(['sponsor_seen_at' => now()])->save();
+            $this->timestamps = true;
+        }
+    }
+
+    public function markSeenByPanitia(): void
+    {
+        if ($this->status !== self::STATUS_PENDING && $this->panitia_seen_at === null) {
+            $this->timestamps = false;
+            $this->forceFill(['panitia_seen_at' => now()])->save();
+            $this->timestamps = true;
+        }
     }
 
     /** Sponsorship yang diajukan. */

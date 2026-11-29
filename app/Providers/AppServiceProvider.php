@@ -24,26 +24,26 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('layouts.app', function ($view): void {
             $sponsorPendingCount = 0;
-            $panitiaAcceptedCount = 0;
+            $panitiaUpdateCount = 0;
 
             if ($user = Auth::user()) {
                 if ($user->role === 'sponsor' && ($profile = $user->sponsorProfile)) {
                     $sponsorPendingCount = SponsorshipApplication::whereHas(
                         'sponsorship',
                         fn ($query) => $query->where('sponsor_id', $profile->id)
-                    )->where('status', SponsorshipApplication::STATUS_PENDING)->count();
+                    )->unseenBySponsor()->count();
                 }
 
                 if ($user->role === 'panitia' && ($profile = $user->panitiaProfile)) {
-                    $panitiaAcceptedCount = $profile->applications()
-                        ->where('status', SponsorshipApplication::STATUS_ACCEPTED)
+                    $panitiaUpdateCount = $profile->applications()
+                        ->unseenByPanitia()
                         ->count();
                 }
             }
 
             $view->with([
                 'navSponsorPendingCount' => $sponsorPendingCount,
-                'navPanitiaAcceptedCount' => $panitiaAcceptedCount,
+                'navPanitiaUpdateCount' => $panitiaUpdateCount,
             ]);
         });
     }

@@ -55,6 +55,8 @@ class ApplicationController extends PanitiaController
             ->with('sponsorship.sponsor')
             ->findOrFail($id);
 
+        $application->markSeenByPanitia();
+
         return view('panitia.applications.show', compact('application'));
     }
 

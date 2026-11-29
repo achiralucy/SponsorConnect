@@ -12,7 +12,7 @@
         </div>
         <div class="btn-group">
             @if ($myApplication)
-                <a href="{{ route('panitia.applications.show', $myApplication->id) }}" class="btn">Lihat Pengajuanku</a>
+                <a href="{{ route('panitia.applications.show', $myApplication->id) }}" class="btn">Lihat Pengajuan Saya</a>
             @elseif ($sponsorship->isOpen())
                 <a href="{{ route('panitia.sponsorships.apply', $sponsorship->id) }}" class="btn">Ajukan Sponsorship</a>
             @endif

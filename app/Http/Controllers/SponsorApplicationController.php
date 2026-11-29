@@ -34,6 +34,8 @@ class SponsorApplicationController extends Controller
             ->with(['sponsorship', 'panitia.user'])
             ->findOrFail($id);
 
+        $application->markSeenBySponsor();
+
         return view('sponsor.applications.show', compact('application'));
     }
 
@@ -54,6 +56,8 @@ class SponsorApplicationController extends Controller
         $application->update([
             'status' => $data['status'],
             'catatan_sponsor' => $data['catatan_sponsor'] ?? null,
+            'sponsor_seen_at' => $application->sponsor_seen_at ?? now(),
+            'panitia_seen_at' => null, // keputusan baru, panitia belum lihat
         ]);
 
         $message = $data['status'] === SponsorshipApplication::STATUS_ACCEPTED
