@@ -53,6 +53,8 @@
                                 <td data-label="Aksi">
                                     <div class="btn-group">
                                         <a href="{{ route('panitia.applications.show', $item->id) }}" class="btn btn-outline btn-sm">Detail</a>
+                                        <a href="{{ route('panitia.finance.rab', $item->id) }}" class="btn btn-outline btn-sm">RAB</a>
+                                        <a href="{{ route('panitia.finance.transactions', $item->id) }}" class="btn btn-outline btn-sm">Transaksi</a>
                                         @if ($item->status === 'pending')
                                             <form action="{{ route('panitia.applications.destroy', $item->id) }}" method="POST"
                                                   data-confirm="Batalkan pengajuan ini? Data pengajuan dan proposalnya akan dihapus.">

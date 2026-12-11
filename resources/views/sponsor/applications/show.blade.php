@@ -48,6 +48,9 @@
         <div class="detail-block application-description">
             <h3>Proposal</h3>
             <a href="{{ asset('storage/' . $application->proposal) }}" target="_blank" rel="noopener">Buka proposal PDF</a>
+            <div class="sponsor-rab-link">
+                <a href="{{ route('sponsor.applications.rab', $application->id) }}" class="btn btn-outline">Lihat RAB</a>
+            </div>
         </div>
 
         @if ($application->catatan_sponsor)

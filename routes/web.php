@@ -9,6 +9,7 @@ use App\Http\Controllers\SponsorApplicationController;
 use App\Http\Controllers\SponsorshipController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\FinanceController;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
 
@@ -56,6 +57,13 @@ Route::middleware('auth')->group(function () {
 
             Route::post('/verifications/{user}/reject', [AdminVerificationController::class, 'reject'])
                 ->name('verifications.reject');
+
+            Route::get('/pengajuan/{proposal}/rab', [FinanceController::class, 'rab'])->name('finance.rab');
+            Route::get('/pengajuan/{proposal}/keuangan', [FinanceController::class, 'transactions'])
+                ->name('finance.transactions');
+            Route::get('/pengajuan/{proposal}/transaksi/{transaction}/bukti', [FinanceController::class, 'evidence'])
+                ->name('finance.evidence');
+            Route::get('/pengajuan/{proposal}/laporan', [FinanceController::class, 'report'])->name('finance.report');
         });
 
         Route::middleware('role:sponsor')->group(function () {
@@ -79,6 +87,15 @@ Route::middleware('auth')->group(function () {
 
             Route::patch('/sponsor/sponsorships/{sponsorship}/close', [SponsorshipController::class, 'close'])
                 ->name('sponsor.sponsorships.close');
+
+            Route::get('/sponsor/pengajuan/{proposal}/rab', [FinanceController::class, 'rab'])
+                ->name('sponsor.applications.rab');
+            Route::get('/sponsor/pengajuan/{proposal}/keuangan', [FinanceController::class, 'transactions'])
+                ->name('sponsor.applications.finance');
+            Route::get('/sponsor/pengajuan/{proposal}/transaksi/{transaction}/bukti', [FinanceController::class, 'evidence'])
+                ->name('sponsor.applications.evidence');
+            Route::get('/sponsor/pengajuan/{proposal}/laporan', [FinanceController::class, 'report'])
+                ->name('sponsor.applications.report');
         });
     });
 });

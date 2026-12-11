@@ -46,7 +46,7 @@
                            class="{{ request()->routeIs('panitia.applications.*') ? 'active' : '' }}">
                             Pengajuan Saya
                             @if ($navPanitiaUpdateCount > 0)
-                                <span class="nav-count" aria-label="{{ $navPanitiaUpdateCount }} pembaruan pengajuan">{{ $navPanitiaUpdateCount }}</span>
+                                <span class="nav-count" aria-label="{{ $navPanitiaUpdateCount }} pengajuan diterima">{{ $navPanitiaUpdateCount }}</span>
                             @endif
                         </a>
                     @endif

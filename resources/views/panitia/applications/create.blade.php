@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('title', 'Ajukan Sponsorship')
-@section('container_class', 'narrow')
 
 @section('content')
     <div class="page-head">

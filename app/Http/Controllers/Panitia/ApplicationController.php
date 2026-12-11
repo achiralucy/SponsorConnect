@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers\Panitia;
 
+use App\Models\RabItem;
 use App\Models\Sponsorship;
 use App\Models\SponsorshipApplication;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class ApplicationController extends PanitiaController
 {
@@ -80,22 +84,45 @@ class ApplicationController extends PanitiaController
         }
 
         $data = $request->validate($this->rules(), $this->messages());
+        $rabRows = $this->rabRows($data['items'] ?? []);
 
         $path = $request->file('proposal')->store('proposals', 'public');
 
         try {
-            $application = $this->profile()->applications()->create(
-                Arr::except($data, ['proposal']) + [
-                    'sponsorship_id' => $sponsorship->id,
-                    'proposal'       => $path,
-                    'status'         => SponsorshipApplication::STATUS_PENDING,
-                ]
-            );
+            $application = DB::transaction(function () use ($data, $path, $rabRows, $sponsorship) {
+                $application = $this->profile()->applications()->create(
+                    Arr::except($data, ['proposal', 'items']) + [
+                        'sponsorship_id' => $sponsorship->id,
+                        'proposal'       => $path,
+                        'status'         => SponsorshipApplication::STATUS_PENDING,
+                    ]
+                );
+
+                if ($rabRows) {
+                    $now = now();
+                    RabItem::insert(array_map(
+                        fn (array $row) => $row + [
+                            'proposal_id' => $application->id,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ],
+                        $rabRows
+                    ));
+                }
+
+                return $application;
+            });
+        } catch (ValidationException $exception) {
+            Storage::disk('public')->delete($path);
+            throw $exception;
         } catch (UniqueConstraintViolationException) {
             Storage::disk('public')->delete($path);
 
             return redirect()->route('panitia.sponsorships.index')
                 ->with('error', 'Kamu sudah pernah mengajukan ke sponsorship ini.');
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($path);
+            throw $exception;
         }
 
         return redirect()->route('panitia.applications.show', $application->id)
@@ -134,6 +161,12 @@ class ApplicationController extends PanitiaController
             'tanggal_event'   => 'required|date|after_or_equal:today',
             'lokasi_event'    => 'required|string|max:255',
             'pesan'           => 'nullable|string|max:2000',
+            'items' => 'nullable|array',
+            'items.*' => 'array',
+            'items.*.*.item' => 'nullable|string|max:255',
+            'items.*.*.jumlah' => 'nullable|numeric|min:0.01',
+            'items.*.*.satuan' => 'nullable|string|max:50',
+            'items.*.*.harga_satuan' => 'nullable|numeric|min:0',
             'proposal'        => [
                 'required',
                 'file',
@@ -142,6 +175,46 @@ class ApplicationController extends PanitiaController
                 'max:5120',
             ],
         ];
+    }
+
+    private function rabRows(array $items): array
+    {
+        $unknownCategories = array_diff(array_keys($items), RabItem::CATEGORIES);
+        if ($unknownCategories) {
+            throw ValidationException::withMessages([
+                'items' => 'Kategori RAB yang dipilih tidak valid.',
+            ]);
+        }
+
+        $rows = [];
+        foreach (RabItem::CATEGORIES as $category) {
+            foreach (($items[$category] ?? []) as $row) {
+                if (! collect($row)->filter(fn ($value) => $value !== null && $value !== '')->count()) {
+                    continue;
+                }
+
+                if (empty($row['item']) || empty($row['jumlah']) || empty($row['satuan'])
+                    || ! isset($row['harga_satuan']) || $row['harga_satuan'] === '') {
+                    throw ValidationException::withMessages([
+                        'items' => 'Lengkapi nama item, jumlah, satuan, dan harga satuan pada setiap baris RAB.',
+                    ]);
+                }
+
+                $quantity = (float) $row['jumlah'];
+                $unitPrice = (float) $row['harga_satuan'];
+
+                $rows[] = [
+                    'kategori' => $category,
+                    'item' => trim($row['item']),
+                    'jumlah' => $quantity,
+                    'satuan' => trim($row['satuan']),
+                    'harga_satuan' => $unitPrice,
+                    'total' => round($quantity * $unitPrice, 2),
+                ];
+            }
+        }
+
+        return $rows;
     }
 
     private function messages(): array

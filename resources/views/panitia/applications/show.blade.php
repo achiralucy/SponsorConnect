@@ -57,6 +57,12 @@
             <p><a href="{{ asset('storage/' . $application->proposal) }}" target="_blank" rel="noopener">Buka proposal (PDF)</a></p>
         </div>
 
+        <div class="btn-group finance-application-actions">
+            <a href="{{ route('panitia.finance.rab', $application->id) }}" class="btn btn-outline">Lihat RAB</a>
+            <a href="{{ route('panitia.finance.transactions', $application->id) }}" class="btn">Transaksi</a>
+            <a href="{{ route('panitia.finance.report', $application->id) }}" class="btn btn-outline">Laporan Keuangan</a>
+        </div>
+
         @if ($application->status === 'pending')
             <div class="btn-group" style="margin-top:1.25rem">
                 <form action="{{ route('panitia.applications.destroy', $application->id) }}" method="POST"
