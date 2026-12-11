@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SponsorshipApplication extends Model
 {
@@ -41,5 +42,15 @@ class SponsorshipApplication extends Model
     public function panitia(): BelongsTo
     {
         return $this->belongsTo(PanitiaProfile::class, 'panitia_id');
+    }
+
+    public function rabItems(): HasMany
+    {
+        return $this->hasMany(RabItem::class, 'proposal_id');
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(FinanceTransaction::class, 'proposal_id');
     }
 }

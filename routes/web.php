@@ -8,6 +8,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SponsorProfileController;
 use App\Http\Controllers\SponsorshipController;
 use Illuminate\Support\Facades\Route;
+<<<<<<< Updated upstream
+=======
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\FinanceController;
+>>>>>>> Stashed changes
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -53,6 +58,11 @@ Route::middleware('auth')->group(function () {
 
             Route::post('/verifications/{user}/reject', [AdminVerificationController::class, 'reject'])
                 ->name('verifications.reject');
+
+            Route::get('/pengajuan/{proposal}/keuangan', [FinanceController::class, 'transactions'])
+                ->name('finance.transactions');
+            Route::get('/pengajuan/{proposal}/laporan', [FinanceController::class, 'report'])
+                ->name('finance.report');
         });
 
         Route::middleware('role:sponsor')->group(function () {
@@ -67,6 +77,13 @@ Route::middleware('auth')->group(function () {
 
             Route::patch('/sponsor/sponsorships/{sponsorship}/close', [SponsorshipController::class, 'close'])
                 ->name('sponsor.sponsorships.close');
+
+            Route::get('/pengajuan/{proposal}/keuangan', [FinanceController::class, 'transactions'])
+                ->name('applications.finance');
+            Route::get('/pengajuan/{proposal}/rab', [FinanceController::class, 'rab'])
+                ->name('sponsor.applications.rab');
+            Route::get('/pengajuan/{proposal}/laporan', [FinanceController::class, 'report'])
+                ->name('applications.report');
         });
     });
 });

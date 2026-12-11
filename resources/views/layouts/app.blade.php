@@ -32,7 +32,24 @@
                            class="{{ request()->routeIs('admin.verifications.*') ? 'active' : '' }}">Verifikasi Akun</a>
                     @endif
 
+<<<<<<< Updated upstream
                     {{-- Menu Panitia: Khaila menambahkan link di sini --}}
+=======
+                    {{-- Menu Panitia --}}
+                    @if (auth()->user()->role === 'panitia')
+                        <a href="{{ route('dashboard') }}"
+                           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Beranda</a>
+                        <a href="{{ route('panitia.sponsorships.index') }}"
+                           class="{{ request()->routeIs('panitia.sponsorships.*') ? 'active' : '' }}">Cari Sponsorship</a>
+                        <a href="{{ route('panitia.applications.index') }}"
+                           class="{{ request()->routeIs('panitia.applications.*') ? 'active' : '' }}">
+                            Pengajuan Saya
+                            @if ($navPanitiaUpdateCount > 0)
+                                <span class="nav-count" aria-label="{{ $navPanitiaUpdateCount }} pengajuan diterima">{{ $navPanitiaUpdateCount }}</span>
+                            @endif
+                        </a>
+                    @endif
+>>>>>>> Stashed changes
                 </nav>
 
                 <div class="nav-user">
